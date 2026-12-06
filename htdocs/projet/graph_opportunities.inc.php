@@ -32,6 +32,8 @@
  * @var string[] $colorseries
  * @var int $mine
  * @var ?string $badgeStatus2
+ * @var ?array<int,array{0:int,1:int,2:int}> $theme_datacolor
+ * @var ?int $colorindex
  */
 '
 @phan-var-force string $projectsListId
@@ -40,6 +42,8 @@
 @phan-var-force ?array<int,string> $listofopplabel
 @phan-var-force array<string,string> $colorseries
 @phan-var-force ?string $badgeStatus2
+@phan-var-force ?array<int,array{0:int,1:int,2:int}> $theme_datacolor
+@phan-var-force ?int $colorindex
 ';
 
 if (getDolGlobalString('PROJECT_USE_OPPORTUNITIES')) {
@@ -95,12 +99,19 @@ if (getDolGlobalString('PROJECT_USE_OPPORTUNITIES')) {
 		print '<tr class="liste_titre"><th colspan="2">'.$langs->trans("Statistics").' - '.$langs->trans("OpportunitiesStatusForOpenedProjects").'</th></tr>'."\n";
 
 		$listofstatus = array_keys($listofoppstatus);
+		$colorindex = isset($colorindex) ? (int) $colorindex : 0;
 		// Complete with values found into database and not into the dictionary
 		foreach ($valsamount as $key => $val) {
 			if (!in_array($key, $listofstatus) && $key) {
 				$listofstatus[] = $key;
 				if (!isset($colorseries[$key])) {
-					$colorseries[$key] = !empty($badgeStatus2) ? $badgeStatus2 : '#888888';
+					if (!empty($theme_datacolor)) {
+						$rgb = $theme_datacolor[$colorindex % count($theme_datacolor)];
+						$colorseries[$key] = sprintf('#%02x%02x%02x', $rgb[0], $rgb[1], $rgb[2]);
+						$colorindex++;
+					} else {
+						$colorseries[$key] = !empty($badgeStatus2) ? $badgeStatus2 : '#888888';
+					}
 				}
 			}
 		}

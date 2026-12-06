@@ -168,6 +168,7 @@ if ($theme_vars_file) {
  * @var string $badgeStatus4
  * @var string $badgeStatus6
  * @var string $badgeStatus9
+ * @var ?array<int,array{0:int,1:int,2:int}> $theme_datacolor
  */
 // Available from theme_vars:
 '
@@ -181,11 +182,13 @@ if ($theme_vars_file) {
 @phan-var-force string $badgeStatus7
 @phan-var-force string $badgeStatus8
 @phan-var-force string $badgeStatus9
+@phan-var-force ?array<int,array{0:int,1:int,2:int}> $theme_datacolor
 ';
 $listofoppstatus = array();
 $listofopplabel = array();
 $listofoppcode = array();
 $colorseries = array();
+$colorindex = 0;
 $sql = "SELECT cls.rowid, cls.code, cls.percent, cls.label";
 $sql .= " FROM ".MAIN_DB_PREFIX."c_lead_status as cls";
 $sql .= " WHERE active=1";
@@ -219,7 +222,13 @@ if ($resql) {
 				$colorseries[$objp->rowid] = $badgeStatus6;
 				break;
 			default:
-				$colorseries[$objp->rowid] = $badgeStatus2;
+				if (!empty($theme_datacolor)) {
+					$rgb = $theme_datacolor[$colorindex % count($theme_datacolor)];
+					$colorseries[$objp->rowid] = sprintf('#%02x%02x%02x', $rgb[0], $rgb[1], $rgb[2]);
+					$colorindex++;
+				} else {
+					$colorseries[$objp->rowid] = $badgeStatus2;
+				}
 				break;
 		}
 		$i++;

@@ -68,7 +68,7 @@ class box_funnel_of_prospection extends ModeleBoxes
 	 */
 	public function loadBox($max = 5)
 	{
-		global $conf;
+		global $conf, $theme_datacolor;
 
 		// default values
 		$badgeStatus0 = '#cbd3d3'; // draft
@@ -87,6 +87,10 @@ class box_funnel_of_prospection extends ModeleBoxes
 		if ($theme_vars_file) {
 			include $theme_vars_file;
 		}
+		/**
+		 * @var ?array<int,array{0:int,1:int,2:int}> $theme_datacolor
+		 */
+		'@phan-var-force ?array<int,array{0:int,1:int,2:int}> $theme_datacolor';
 
 		$listofoppstatus = array();
 		$listofopplabel = array();
@@ -104,6 +108,7 @@ class box_funnel_of_prospection extends ModeleBoxes
 		if ($resql) {
 			$num = $this->db->num_rows($resql);
 			$i = 0;
+			$colorindex = 0;
 
 			while ($i < $num) {
 				$objp = $this->db->fetch_object($resql);
@@ -126,6 +131,13 @@ class box_funnel_of_prospection extends ModeleBoxes
 						$colorseriesstat[$objp->rowid] = $badgeStatus4;
 						break;
 					default:
+						if (!empty($theme_datacolor)) {
+							$rgb = $theme_datacolor[$colorindex % count($theme_datacolor)];
+							$colorseriesstat[$objp->rowid] = sprintf('#%02x%02x%02x', $rgb[0], $rgb[1], $rgb[2]);
+							$colorindex++;
+						} else {
+							$colorseriesstat[$objp->rowid] = $badgeStatus2;
+						}
 						break;
 				}
 				$i++;
